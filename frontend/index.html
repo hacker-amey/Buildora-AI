@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buildora — One AI. An Entire Tech Team.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#08090D;
+  --panel:#10131A;
+  --panel-2:#161A24;
+  --panel-3:#1D2230;
+  --border:rgba(148,163,184,0.10);
+  --border-strong:rgba(148,163,184,0.20);
+  --text-1:#E7E9F0;
+  --text-2:#9AA1B5;
+  --text-3:#63697C;
+  --violet:#8B7CFF;
+  --violet-soft:rgba(139,124,255,0.14);
+  --cyan:#39E0C9;
+  --cyan-soft:rgba(57,224,201,0.14);
+  --amber:#F5B942;
+  --amber-soft:rgba(245,185,66,0.14);
+  --red:#FF6B6B;
+  --red-soft:rgba(255,107,107,0.14);
+  --green:#43D17A;
+  --green-soft:rgba(67,209,122,0.14);
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  background:var(--void);
+  color:var(--text-1);
+  font-family:'Inter',sans-serif;
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+::selection{background:var(--violet-soft);color:var(--text-1);}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--panel-3);border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:var(--border-strong);}
+h1,h2,h3,.disp{font-family:'Space Grotesk',sans-serif;}
+.mono{font-family:'JetBrains Mono',monospace;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,textarea{font-family:inherit;color:inherit;background:none;border:none;outline:none;}
+a{color:inherit;}
+
+/* ---------- shell ---------- */
+.app-shell{display:grid;grid-template-rows:60px 1fr;height:100vh;}
+.topbar{
+  display:flex;align-items:center;gap:20px;
+  padding:0 20px;border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg, rgba(16,19,26,0.9), rgba(16,19,26,0.7));
+  backdrop-filter:blur(12px);
+  z-index:20;
+}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.brand-mark{width:26px;height:26px;}
+.brand-name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;letter-spacing:0.5px;}
+.brand-tag{font-size:10px;color:var(--text-3);letter-spacing:0.6px;text-transform:uppercase;margin-left:6px;padding-top:2px;display:none;}
+.topnav{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none;}
+.topnav::-webkit-scrollbar{display:none;}
+.nav-pill{
+  padding:8px 13px;border-radius:8px;font-size:13px;color:var(--text-2);
+  white-space:nowrap;transition:all .15s ease;font-weight:500;
+}
+.nav-pill:hover{color:var(--text-1);background:var(--panel-2);}
+.nav-pill.active{color:var(--text-1);background:var(--panel-3);}
+.top-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.mode-toggle{
+  display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:20px;
+  background:var(--panel-2);border:1px solid var(--border);
+}
+.mode-btn{padding:4px 10px;border-radius:14px;font-size:11px;font-weight:600;letter-spacing:0.3px;color:var(--text-3);}
+.mode-btn.on{background:var(--violet);color:#fff;}
+.status-pill{
+  display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;
+  font-size:11px;font-weight:600;letter-spacing:0.4px;text-transform:uppercase;
+  background:var(--panel-2);border:1px solid var(--border);color:var(--text-2);
+}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--text-3);}
+.status-pill.building .status-dot{background:var(--amber);box-shadow:0 0 8px var(--amber);animation:pulse 1s infinite;}
+.status-pill.building{color:var(--amber);}
+.status-pill.live .status-dot{background:var(--green);box-shadow:0 0 8px var(--green);}
+.status-pill.live{color:var(--green);}
+
+.body-wrap{display:grid;grid-template-columns:196px 1fr;overflow:hidden;}
+.sidebar{
+  border-right:1px solid var(--border);padding:18px 10px;
+  display:flex;flex-direction:column;gap:2px;overflow-y:auto;
+}
+.side-link{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;
+  color:var(--text-2);font-size:13px;font-weight:500;transition:all .15s;
+}
+.side-link .ico{width:16px;text-align:center;font-size:13px;color:var(--text-3);}
+.side-link:hover{background:var(--panel-2);color:var(--text-1);}
+.side-link.active{background:var(--violet-soft);color:var(--violet);}
+.side-link.active .ico{color:var(--violet);}
+.side-sep{height:1px;background:var(--border);margin:10px 4px;}
+.side-label{font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-3);padding:8px 12px 4px;}
+
+.main{overflow-y:auto;padding:28px 32px 60px;}
+.main-inner{max-width:1180px;margin:0 auto;}
+.section-head{margin-bottom:22px;}
+.section-eyebrow{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--violet);font-weight:600;margin-bottom:6px;}
+.section-title{font-size:26px;font-weight:700;}
+.section-sub{color:var(--text-2);font-size:14px;margin-top:6px;max-width:640px;}
+
+/* ---------- generic components ---------- */
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+.panel-title{font-size:13px;font-weight:600;color:var(--text-1);display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.grid{display:grid;gap:14px;}
+.grid-2{grid-template-columns:1fr 1fr;}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+@media(max-width:900px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr 1fr;}}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:8px;
+  font-size:13px;font-weight:600;transition:all .15s;
+}
+.btn-primary{background:var(--violet);color:#fff;}
+.btn-primary:hover{background:#7a6bf0;transform:translateY(-1px);}
+.btn-primary:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.btn-ghost{background:var(--panel-2);color:var(--text-1);border:1px solid var(--border-strong);}
+.btn-ghost:hover{background:var(--panel-3);}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:0.3px;text-transform:uppercase;}
+.badge.queued{background:var(--panel-3);color:var(--text-3);}
+.badge.analyzing,.badge.working{background:var(--violet-soft);color:var(--violet);}
+.badge.waiting{background:var(--amber-soft);color:var(--amber);}
+.badge.completed{background:var(--green-soft);color:var(--green);}
+.badge.failed{background:var(--red-soft);color:var(--red);}
+.badge.retrying{background:var(--amber-soft);color:var(--amber);}
+
+/* ---------- overview ---------- */
+.hero{
+  border:1px solid var(--border);border-radius:14px;padding:36px;
+  background:radial-gradient(1100px 420px at 15% -10%, var(--violet-soft), transparent 60%),
+             radial-gradient(900px 400px at 100% 0%, var(--cyan-soft), transparent 55%),
+             var(--panel);
+  margin-bottom:22px;
+}
+.hero-title{font-size:34px;font-weight:700;line-height:1.15;max-width:640px;}
+.hero-title .accent{background:linear-gradient(90deg,var(--violet),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero-sub{color:var(--text-2);margin-top:12px;max-width:560px;font-size:14.5px;}
+.req-box{margin-top:24px;background:var(--void);border:1px solid var(--border-strong);border-radius:10px;padding:16px;}
+.req-box textarea{width:100%;min-height:76px;resize:vertical;font-size:14px;color:var(--text-1);line-height:1.5;}
+.req-box textarea::placeholder{color:var(--text-3);}
+.preset-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;}
+@media(max-width:900px){.preset-row{grid-template-columns:1fr 1fr;}}
+.preset-card{
+  border:1px solid var(--border-strong);border-radius:10px;padding:14px;text-align:left;
+  background:var(--panel-2);transition:all .15s;
+}
+.preset-card:hover{border-color:var(--violet);transform:translateY(-2px);}
+.preset-card.selected{border-color:var(--violet);background:var(--violet-soft);}
+.preset-icon{font-size:20px;margin-bottom:8px;}
+.preset-name{font-weight:600;font-size:13.5px;}
+.preset-desc{font-size:11.5px;color:var(--text-2);margin-top:3px;}
+.hero-actions{display:flex;align-items:center;gap:14px;margin-top:20px;}
+.hero-hint{font-size:12px;color:var(--text-3);}
+
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+@media(max-width:900px){.stat-row{grid-template-columns:1fr 1fr;}}
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.stat-num{font-family:'Space Grotesk';font-size:24px;font-weight:700;}
+.stat-label{font-size:11.5px;color:var(--text-2);margin-top:4px;}
+
+/* ---------- build / orchestration spine ---------- */
+.build-layout{display:grid;grid-template-columns:340px 1fr;gap:18px;}
+@media(max-width:1000px){.build-layout{grid-template-columns:1fr;}}
+.spine{position:relative;padding-left:26px;}
+.spine::before{content:'';position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:var(--border-strong);}
+.stage-node{position:relative;padding:10px 0 22px;}
+.stage-dot{
+  position:absolute;left:-26px;top:12px;width:20px;height:20px;border-radius:50%;
+  background:var(--panel-3);border:2px solid var(--border-strong);
+  display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-3);
+  transition:all .2s;
+}
+.stage-node.active .stage-dot{border-color:var(--violet);background:var(--violet-soft);color:var(--violet);box-shadow:0 0 0 4px var(--violet-soft);animation:pulse 1.2s infinite;}
+.stage-node.done .stage-dot{border-color:var(--green);background:var(--green-soft);color:var(--green);}
+.stage-node.failed .stage-dot{border-color:var(--red);background:var(--red-soft);color:var(--red);}
+.stage-title{font-size:13.5px;font-weight:600;color:var(--text-2);}
+.stage-node.active .stage-title,.stage-node.done .stage-title{color:var(--text-1);}
+.stage-meta{font-size:11.5px;color:var(--text-3);margin-top:2px;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 4px var(--violet-soft);}50%{box-shadow:0 0 0 8px transparent;}}
+
+.terminal{background:#0B0D13;border:1px solid var(--border);border-radius:10px;padding:16px;height:100%;display:flex;flex-direction:column;min-height:420px;}
+.terminal-head{display:flex;align-items:center;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.term-dot{width:9px;height:9px;border-radius:50%;}
+.terminal-log{flex:1;overflow-y:auto;font-size:12.5px;line-height:1.7;}
+.log-line{display:flex;gap:8px;}
+.log-time{color:var(--text-3);flex-shrink:0;}
+.log-tag{flex-shrink:0;font-weight:600;}
+.log-tag.info{color:var(--cyan);}
+.log-tag.ok{color:var(--green);}
+.log-tag.warn{color:var(--amber);}
+.log-tag.err{color:var(--red);}
+.log-tag.ai{color:var(--violet);}
+.log-text{color:var(--text-2);}
+
+/* ---------- workforce ---------- */
+.agent-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.agent-top{display:flex;align-items:center;gap:12px;}
+.agent-avatar{
+  width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:16px;background:var(--panel-3);border:1px solid var(--border-strong);flex-shrink:0;
+}
+.agent-name{font-weight:600;font-size:13.5px;}
+.agent-role{font-size:11.5px;color:var(--text-2);}
+.agent-task{font-size:11.5px;color:var(--text-2);margin-top:12px;min-height:16px;}
+.agent-task b{color:var(--text-1);font-weight:600;}
+.progress-track{height:5px;background:var(--panel-3);border-radius:4px;margin-top:10px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan));border-radius:4px;transition:width .4s ease;}
+
+/* ---------- testing / security ---------- */
+.suite-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.suite-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.suite-name{font-weight:600;font-size:13px;}
+.suite-count{font-family:'JetBrains Mono';font-size:15px;font-weight:600;}
+.suite-count.pass{color:var(--green);}
+.suite-count.fail{color:var(--red);}
+.check-row{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;color:var(--text-2);border-top:1px solid var(--border);}
+.check-row:first-child{border-top:none;}
+.check-icon{width:14px;text-align:center;flex-shrink:0;font-size:12px;}
+.check-icon.pass{color:var(--green);}
+.check-icon.fail{color:var(--red);}
+.check-icon.pending{color:var(--text-3);}
+.fix-note{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--amber-soft);border:1px solid rgba(245,185,66,0.3);font-size:11.5px;color:var(--amber);}
+.fix-note.resolved{background:var(--green-soft);border-color:rgba(67,209,122,0.3);color:var(--green);}
+
+/* ---------- performance ---------- */
+.metric-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.metric-label{font-size:11.5px;color:var(--text-2);}
+.metric-val{font-family:'Space Grotesk';font-size:22px;font-weight:700;margin-top:4px;}
+.metric-delta{font-size:11px;font-weight:600;color:var(--green);margin-top:4px;}
+.meter{height:6px;background:var(--panel-3);border-radius:4px;margin-top:10px;overflow:hidden;}
+.meter-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--cyan),var(--violet));}
+
+/* ---------- deployment ---------- */
+.deploy-steps{display:flex;flex-wrap:wrap;gap:0;align-items:center;}
+.deploy-step{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text-3);}
+.deploy-step.active{color:var(--amber);border-color:var(--amber);background:var(--amber-soft);}
+.deploy-step.done{color:var(--green);border-color:var(--green);background:var(--green-soft);}
+.deploy-arrow{color:var(--text-3);padding:0 4px;font-size:12px;}
+.live-card{margin-top:18px;background:linear-gradient(135deg,var(--violet-soft),var(--cyan-soft));border:1px solid var(--border-strong);border-radius:10px;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+.live-url{font-family:'JetBrains Mono';font-size:13px;color:var(--cyan);}
+
+/* ---------- score ---------- */
+.score-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;text-align:center;}
+.score-num{font-family:'Space Grotesk';font-size:28px;font-weight:700;}
+.score-grade{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;font-size:20px;background:linear-gradient(135deg,var(--violet),var(--cyan));margin:0 auto 14px;color:#08090D;}
+
+/* ---------- generated product preview ---------- */
+.product-frame{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--panel);}
+.product-topbar{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--panel-2);}
+.product-name{font-weight:700;font-family:'Space Grotesk';font-size:14px;}
+.product-tabs{display:flex;gap:2px;margin-left:8px;}
+.ptab{padding:6px 12px;border-radius:7px;font-size:12px;color:var(--text-2);font-weight:500;}
+.ptab:hover{background:var(--panel-3);color:var(--text-1);}
+.ptab.active{background:var(--panel-3);color:var(--text-1);}
+.cart-chip{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--panel-3);padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;}
+.product-body{padding:20px;min-height:340px;}
+.item-card{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;}
+.item-icon{font-size:26px;}
+.item-name{font-weight:600;font-size:13px;}
+.item-meta{font-size:11.5px;color:var(--text-2);}
+.item-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px;}
+.price{font-family:'JetBrains Mono';font-weight:600;color:var(--cyan);}
+.small-btn{padding:6px 11px;border-radius:6px;background:var(--violet);color:#fff;font-size:11.5px;font-weight:600;}
+.small-btn.ghost{background:var(--panel-3);color:var(--text-1);}
+.table{width:100%;border-collapse:collapse;font-size:12.5px;}
+.table th{text-align:left;color:var(--text-3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.4px;padding:8px 10px;border-bottom:1px solid var(--border-strong);}
+.table td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text-2);}
+.table tr:hover td{background:var(--panel-2);}
+.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+@media(max-width:1000px){.kanban{grid-template-columns:1fr 1fr;}}
+.kcol-head{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--text-3);margin-bottom:8px;}
+.kcard{background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px;}
+.kcard-name{font-weight:600;}
+.kcard-meta{color:var(--text-2);font-size:11px;margin-top:3px;}
+.kcard-move{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap;}
+.kmove-btn{font-size:10px;padding:3px 7px;border-radius:5px;background:var(--panel-3);color:var(--text-2);}
+.kmove-btn:hover{color:var(--text-1);}
+.empty-state{text-align:center;padding:50px 20px;color:var(--text-3);}
+.empty-state .ico{font-size:28px;margin-bottom:10px;}
+
+/* ---------- mobile command ---------- */
+.mcc-phone{max-width:380px;margin:0 auto;border:1px solid var(--border-strong);border-radius:26px;background:var(--panel);padding:10px;}
+.mcc-screen{background:var(--void);border-radius:18px;padding:18px;min-height:560px;display:flex;flex-direction:column;gap:14px;}
+.mcc-row{display:flex;justify-content:space-between;align-items:center;}
+.mcc-card{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:12px;}
+.mcc-cmd-box{margin-top:auto;display:flex;gap:8px;align-items:center;background:var(--panel-2);border:1px solid var(--border-strong);border-radius:20px;padding:8px 8px 8px 14px;}
+.mcc-cmd-box input{flex:1;font-size:12.5px;color:var(--text-1);}
+.mic-btn{width:32px;height:32px;border-radius:50%;background:var(--violet);color:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.mic-btn.listening{background:var(--red);animation:pulse 1s infinite;}
+.mcc-chip-row{display:flex;gap:6px;flex-wrap:wrap;}
+.mcc-chip{font-size:10.5px;padding:5px 9px;border-radius:12px;background:var(--panel-3);color:var(--text-2);}
+
+.approval-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--border);}
+.approval-row:first-child{border-top:none;}
+.approval-actions{display:flex;gap:8px;}
+.approve-btn{padding:6px 12px;border-radius:6px;font-size:11.5px;font-weight:600;background:var(--green-soft);color:var(--green);}
+.reject-btn{padding:6px 12px;border-radius:6px;font-size:11.5px;font-weight:600;background:var(--red-soft);color:var(--red);}
+
+.footer-hint{text-align:center;color:var(--text-3);font-size:11.5px;margin-top:30px;padding-top:20px;border-top:1px solid var(--border);}
+
+@media(max-width:900px){
+  .body-wrap{grid-template-columns:1fr;}
+  .sidebar{display:none;}
+  .main{padding:18px;}
+  .hero{padding:22px;}
+  .hero-title{font-size:24px;}
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none">
+        <polygon points="16,2 29,9 29,23 16,30 3,23 3,9" stroke="url(#g1)" stroke-width="2"/>
+        <circle cx="16" cy="16" r="4" fill="url(#g1)"/>
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#8B7CFF"/><stop offset="1" stop-color="#39E0C9"/></linearGradient></defs>
+      </svg>
+      <span class="brand-name">BUILDORA</span>
+      <span class="brand-tag">One AI. An Entire Tech Team.</span>
+    </div>
+    <div class="topnav" id="topnav"></div>
+    <div class="top-right">
+      <div class="mode-toggle">
+        <button class="mode-btn" id="btnDemo" onclick="setAiMode(false)">DEMO</button>
+        <button class="mode-btn" id="btnAi" onclick="setAiMode(true)">AI</button>
+      </div>
+      <div class="status-pill" id="statusPill"><span class="status-dot"></span><span id="statusText">IDLE</span></div>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main"><div class="main-inner" id="main"></div></div>
+  </div>
+</div>
+
+<script>
+/* ============================= DATA ============================= */
+const SECTIONS = [
+  {id:'overview', label:'Overview', ico:'◆'},
+  {id:'build', label:'Build Pipeline', ico:'▤'},
+  {id:'workforce', label:'AI Workforce', ico:'◈'},
+  {id:'architecture', label:'Architecture', ico:'▲'},
+  {id:'testing', label:'Testing', ico:'✓'},
+  {id:'security', label:'Security', ico:'⛨'},
+  {id:'performance', label:'Performance', ico:'◧'},
+  {id:'deployment', label:'Deployment', ico:'⌬'},
+  {id:'product', label:'Generated Product', ico:'▣'},
+  {id:'mobile', label:'Mobile Command', ico:'▥'},
+];
+
+const AGENTS = [
+  {id:'pm',  name:'Nova',    role:'Product Manager',      ico:'◆'},
+  {id:'arch',name:'Atlas',   role:'System Architect',     ico:'▲'},
+  {id:'fe',  name:'Iris',    role:'Frontend Engineer',    ico:'◧'},
+  {id:'be',  name:'Cortex',  role:'Backend Engineer',     ico:'◨'},
+  {id:'db',  name:'Strata',  role:'Database Engineer',    ico:'▤'},
+  {id:'qa',  name:'Sentinel',role:'QA Engineer',          ico:'✓'},
+  {id:'dbg', name:'Probe',   role:'Debugging Engineer',   ico:'✦'},
+  {id:'sec', name:'Warden',  role:'Security Engineer',    ico:'⛨'},
+  {id:'ops', name:'Forge',   role:'DevOps Engineer',      ico:'⌬'},
+  {id:'rev', name:'Lucid',   role:'Code Reviewer',        ico:'◈'},
+];
+
+const STAGES = [
+  {id:'analyze',  label:'Analyze Requirement',  agents:['pm']},
+  {id:'plan',     label:'Plan Roadmap',         agents:['pm','arch']},
+  {id:'architect',label:'Design Architecture',  agents:['arch']},
+  {id:'assign',   label:'Assign Agents',        agents:['pm']},
+  {id:'generate', label:'Generate Code',        agents:['fe','be','db']},
+  {id:'test',     label:'Run Tests',            agents:['qa']},
+  {id:'error',    label:'Detect Error',         agents:['qa','dbg']},
+  {id:'debug',    label:'Debug & Patch',        agents:['dbg','rev']},
+  {id:'security', label:'Security Scan',        agents:['sec']},
+  {id:'perf',     label:'Optimize Performance', agents:['ops','be']},
+  {id:'deploy',   label:'Deploy',               agents:['ops']},
+];
+
+const PRODUCTS = {
+  ecommerce:{
+    name:'CommerceX', tagline:'E-commerce storefront + admin', icon:'🛍️',
+    tabs:['Storefront','Cart','Orders','Admin'],
+    fail:"TypeError: Cannot read properties of undefined (reading 'total') at cartService.js:42",
+    items:[
+      {name:'Aria Wireless Earbuds', price:79, cat:'Audio', icon:'🎧', stock:34},
+      {name:'Terra Trail Runners', price:129, cat:'Footwear', icon:'👟', stock:12},
+      {name:'Pulse Smart Watch', price:199, cat:'Wearables', icon:'⌚', stock:8},
+      {name:'Nomad Canvas Backpack', price:64, cat:'Bags', icon:'🎒', stock:41},
+      {name:'Glow Desk Lamp', price:38, cat:'Home', icon:'💡', stock:56},
+      {name:'Brew Manual Grinder', price:52, cat:'Kitchen', icon:'☕', stock:19},
+    ]
+  },
+  saas:{
+    name:'PipelineX', tagline:'SaaS CRM for sales pipelines', icon:'📈',
+    tabs:['Pipeline','Contacts','Reports'],
+    fail:"TypeError: Cannot read properties of null (reading 'stage') at pipelineService.js:58",
+    stageOrder:['New','Contacted','Qualified','Won','Lost'],
+    leads:[
+      {name:'Halden Group', contact:'M. Reyes', value:42000, stage:'New'},
+      {name:'Orbit Retail', contact:'S. Kapoor', value:18500, stage:'Contacted'},
+      {name:'Fenwick & Co', contact:'D. Alvarez', value:65000, stage:'Qualified'},
+      {name:'Lumen Health', contact:'T. Nakamura', value:29900, stage:'Qualified'},
+      {name:'Kestrel Logistics', contact:'A. Osei', value:110000, stage:'Won'},
+      {name:'Pinehill Realty', contact:'R. Novak', value:8700, stage:'Lost'},
+    ]
+  },
+  campus:{
+    name:'CampusOS', tagline:'Student management system', icon:'🎓',
+    tabs:['Dashboard','Students','Attendance'],
+    fail:"TypeError: Cannot read properties of undefined (reading 'attendance') at studentService.js:31",
+    students:[
+      {name:'Aditi Rao', roll:'CS21034', dept:'Computer Sci', attendance:92, grade:'A', present:true},
+      {name:'Marcus Webb', roll:'ME21102', dept:'Mechanical', attendance:78, grade:'B', present:true},
+      {name:'Farah Idris', roll:'EC21056', dept:'Electronics', attendance:85, grade:'A-', present:true},
+      {name:'Yusuf Demir', roll:'CE21019', dept:'Civil', attendance:64, grade:'C', present:false},
+      {name:'Priya Nair', roll:'CS21077', dept:'Computer Sci', attendance:97, grade:'A+', present:true},
+      {name:"Liam O'Connor", roll:'ME21044', dept:'Mechanical', attendance:73, grade:'B-', present:false},
+    ]
+  },
+  food:{
+    name:'FoodFleet', tagline:'Food delivery marketplace', icon:'🛵',
+    tabs:['Restaurants','Cart','Orders','Admin'],
+    fail:"TypeError: Cannot read properties of undefined (reading 'total') at orderService.js:47",
+    restaurants:[
+      {name:'Basil & Ember', cuisine:'Wood-fired Italian', eta:'25-35 min', rating:4.7, icon:'🍕',
+        items:[{name:'Margherita Pizza',price:14},{name:'Truffle Fries',price:8},{name:'Burrata Salad',price:11}]},
+      {name:'Saffron Route', cuisine:'North Indian', eta:'30-40 min', rating:4.6, icon:'🍛',
+        items:[{name:'Butter Chicken',price:16},{name:'Garlic Naan',price:4},{name:'Paneer Tikka',price:12}]},
+      {name:'Dragon Alley', cuisine:'Sichuan', eta:'20-30 min', rating:4.5, icon:'🥡',
+        items:[{name:'Mapo Tofu',price:13},{name:'Dan Dan Noodles',price:12},{name:'Spring Rolls',price:6}]},
+      {name:'Corner Bodega', cuisine:'Deli & Sandwiches', eta:'15-25 min', rating:4.8, icon:'🥪',
+        items:[{name:'Pastrami Reuben',price:11},{name:'Turkey Club',price:9},{name:'Matzo Ball Soup',price:7}]},
+    ]
+  }
+};
+
+const SECURITY_CHECKS = [
+  {id:'sqli', label:'SQL Injection', ok:'Parameterized queries verified on all 14 endpoints.'},
+  {id:'xss', label:'Cross-Site Scripting (XSS)', ok:'Output encoding enforced on all render paths.'},
+  {id:'auth', label:'Authentication', ok:'JWT with rotating refresh tokens, verified.'},
+  {id:'authz', label:'Authorization', ok:'Role-based access control enforced.'},
+  {id:'secrets', label:'Hardcoded Secrets', ok:'No secrets in source. Environment-scoped config confirmed.'},
+  {id:'deps', label:'Dependency Vulnerabilities', ok:'0 high, 0 critical vulnerabilities found.'},
+  {id:'api', label:'API Security', flagged:'Missing rate limiting on POST /api/orders.', ok:'Rate limiting (60 req/min) applied and verified.'},
+];
+
+/* ============================= STATE ============================= */
+let state = {
+  aiMode:false,
+  section:'overview',
+  requirement:'',
+  projectType:null,
+  building:false,
+  buildDone:false,
+  stageIndex:-1,
+  stageStatus:{},   // stageId -> 'queued'|'active'|'done'|'failed'
+  agents:Object.fromEntries(AGENTS.map(a=>[a.id,{status:'QUEUED',task:'',progress:0}])),
+  logs:[],
+  analysis:null,
+  testFailed:false,
+  testsPatched:false,
+  securityFlaggedFixed:false,
+  perfOptimized:false,
+  deployStage:-1,
+  deployDone:false,
+  deployId:null,
+  score:null,
+  debugExplain:'',
+  // generated product live state
+  cart:{}, // key: item name -> qty
+  orders:[],
+  activeRestaurant:0,
+  productTab:0,
+  leads:null,
+  students:null,
+  campusTab:0,
+  roleView:'Admin',
+  // mobile command
+  mccLog:[],
+  listening:false,
+  // approvals
+  approvals:[
+    {id:'arch', label:'Approve system architecture before code generation', status:'pending'},
+    {id:'db', label:'Approve destructive database migration (schema reset)', status:'pending'},
+    {id:'deploy', label:'Approve production deployment', status:'pending'},
+  ],
+};
+
+function uid(){return Math.random().toString(36).slice(2,8);}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function esc(s){return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmt$(n){return '$'+n.toLocaleString();}
+
+/* ============================= RENDER SHELL ============================= */
+function renderTopnav(){
+  document.getElementById('topnav').innerHTML = SECTIONS.map(s=>
+    `<button class="nav-pill ${state.section===s.id?'active':''}" onclick="goto('${s.id}')">${s.label}</button>`
+  ).join('');
+}
+function renderSidebar(){
+  const primary = SECTIONS.slice(0,8);
+  const secondary = SECTIONS.slice(8);
+  document.getElementById('sidebar').innerHTML = `
+    <div class="side-label">Platform</div>
+    ${primary.map(s=>`<button class="side-link ${state.section===s.id?'active':''}" onclick="goto('${s.id}')"><span class="ico">${s.ico}</span>${s.label}</button>`).join('')}
+    <div class="side-sep"></div>
+    <div class="side-label">Runtime</div>
+    ${secondary.map(s=>`<button class="side-link ${state.section===s.id?'active':''}" onclick="goto('${s.id}')"><span class="ico">${s.ico}</span>${s.label}</button>`).join('')}
+  `;
+}
+function renderStatusPill(){
+  const el = document.getElementById('statusPill');
+  const txt = document.getElementById('statusText');
+  el.className = 'status-pill' + (state.building?' building':'') + (state.deployDone?' live':'');
+  txt.textContent = state.deployDone ? 'LIVE' : (state.building ? 'BUILDING' : 'IDLE');
+}
+function setAiMode(on){
+  state.aiMode = on;
+  document.getElementById('btnDemo').classList.toggle('on', !on);
+  document.getElementById('btnAi').classList.toggle('on', on);
+  render();
+}
+function goto(id){
+  state.section = id;
+  render();
+}
+function render(){
+  renderTopnav();
+  renderSidebar();
+  renderStatusPill();
+  document.getElementById('btnDemo').classList.toggle('on', !state.aiMode);
+  document.getElementById('btnAi').classList.toggle('on', state.aiMode);
+  const main = document.getElementById('main');
+  main.innerHTML = ({
+    overview: renderOverview,
+    build: renderBuild,
+    workforce: renderWorkforce,
+    architecture: renderArchitecture,
+    testing: renderTesting,
+    security: renderSecurity,
+    performance: renderPerformance,
+    deployment: renderDeployment,
+    product: renderProduct,
+    mobile: renderMobile,
+  }[state.section] || renderOverview)();
+  scrollLogToBottom();
+  wireLiveInputs();
+}
+
+/* ============================= OVERVIEW ============================= */
+function renderOverview(){
+  const presets = [
+    {key:'ecommerce', icon:'🛍️', name:'CommerceX', desc:'E-commerce storefront'},
+    {key:'saas', icon:'📈', name:'PipelineX', desc:'SaaS CRM pipeline'},
+    {key:'campus', icon:'🎓', name:'CampusOS', desc:'Student management'},
+    {key:'food', icon:'🛵', name:'FoodFleet', desc:'Food delivery app'},
+  ];
+  return `
+  <div class="hero">
+    <div class="section-eyebrow">Autonomous engineering platform</div>
+    <div class="hero-title">One AI. <span class="accent">An entire tech team.</span></div>
+    <div class="hero-sub">Describe a product in plain language. Buildora plans it, architects it, writes it, tests it, secures it, and deploys it — with ten specialized agents doing the work a technical team would.</div>
+    <div class="req-box">
+      <textarea id="reqInput" placeholder="Describe what you want to build — e.g. &quot;A food delivery app for my city with restaurant listings, cart, and order tracking&quot;">${esc(state.requirement)}</textarea>
+    </div>
+    <div class="preset-row">
+      ${presets.map(p=>`
+        <button class="preset-card ${state.projectType===p.key?'selected':''}" onclick="selectPreset('${p.key}')">
+          <div class="preset-icon">${p.icon}</div>
+          <div class="preset-name">${p.name}</div>
+          <div class="preset-desc">${p.desc}</div>
+        </button>`).join('')}
+    </div>
+    <div class="hero-actions">
+      <button class="btn btn-primary" ${state.building?'disabled':''} onclick="startBuild()">${state.building?'Building…':'⚡ Build My Product'}</button>
+      <span class="hero-hint">${state.aiMode? 'AI Mode — requirement analysis runs on live Claude.' : 'Demo Mode — fully deterministic, works offline.'}</span>
+    </div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num">10</div><div class="stat-label">Specialized agents on staff</div></div>
+    <div class="stat-card"><div class="stat-num">11</div><div class="stat-label">Pipeline stages, requirement to deploy</div></div>
+    <div class="stat-card"><div class="stat-num">4</div><div class="stat-label">Generated product templates</div></div>
+    <div class="stat-card"><div class="stat-num">${state.buildDone? '1' : '0'}</div><div class="stat-label">Products shipped this session</div></div>
+  </div>
+  <div class="grid grid-2">
+    <div class="panel">
+      <div class="panel-title">How it works</div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:var(--text-2)">
+        <div><b style="color:var(--text-1)">1. Analyze</b> — Nova turns your requirement into structured scope: goals, users, features, and technical constraints.</div>
+        <div><b style="color:var(--text-1)">2. Build</b> — Atlas, Iris, Cortex and Strata design and generate the product in parallel.</div>
+        <div><b style="color:var(--text-1)">3. Harden</b> — Sentinel and Probe test and self-heal. Warden runs a security sweep.</div>
+        <div><b style="color:var(--text-1)">4. Ship</b> — Forge deploys it and hands you a live, interactive preview.</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Session state</div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px">
+        <div class="mcc-row"><span style="color:var(--text-2)">Selected type</span><span>${state.projectType? PRODUCTS[state.projectType].name : '— none —'}</span></div>
+        <div class="mcc-row"><span style="color:var(--text-2)">Build status</span><span>${state.buildDone?'Complete':state.building?'In progress':'Not started'}</span></div>
+        <div class="mcc-row"><span style="color:var(--text-2)">Deployment</span><span>${state.deployDone? state.deployId : '— not deployed —'}</span></div>
+        <div class="mcc-row"><span style="color:var(--text-2)">Mode</span><span>${state.aiMode?'AI Mode':'Demo Mode'}</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+function selectPreset(key){
+  state.projectType = key;
+  if(!state.requirement.trim()){
+    const map = {
+      ecommerce:'An online store where customers can browse products, add them to a cart, check out, and track orders. Needs an admin panel for inventory.',
+      saas:'A CRM for our sales team to track leads through a pipeline, log contacts, and see win-rate reports.',
+      campus:'A student management portal for our college — student records, attendance tracking, and a faculty dashboard.',
+      food:'A food delivery app where users browse nearby restaurants, order food, and track delivery status in real time.'
+    };
+    state.requirement = map[key];
+  }
+  render();
+}
+function classifyRequirement(text){
+  const t = text.toLowerCase();
+  if(/food|restaurant|delivery|meal|kitchen/.test(t)) return 'food';
+  if(/student|college|university|attendance|faculty|campus/.test(t)) return 'campus';
+  if(/lead|crm|sales|pipeline|deal|contact/.test(t)) return 'saas';
+  return 'ecommerce';
+}
+
+/* ============================= LOGGING ============================= */
+function addLog(tag, text){
+  const t = new Date().toLocaleTimeString([], {hour12:false});
+  state.logs.push({t, tag, text});
+  if(state.logs.length>300) state.logs.shift();
+}
+function scrollLogToBottom(){
+  const box = document.getElementById('termLog');
+  if(box) box.scrollTop = box.scrollHeight;
+}
+function renderLogHtml(){
+  return state.logs.map(l=>`
+    <div class="log-line">
+      <span class="log-time mono">${l.t}</span>
+      <span class="log-tag mono ${l.tag}">${l.tag.toUpperCase()}</span>
+      <span class="log-text">${esc(l.text)}</span>
+    </div>`).join('');
+}
+
+/* ============================= AI CALLS ============================= */
+async function callClaude(prompt){
+  try{
+    const isDebug = prompt.includes('Debugging Engineer agent');
+    const endpoint = isDebug ? '/api/ai/debug' : '/api/ai/analyze';
+    const body = isDebug ? {errorText: prompt} : {requirement: state.requirement, typeName: PRODUCTS[state.projectType]?.name || 'Application'};
+    const res = await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const data = await res.json();
+    if(isDebug) return data.explanation || null;
+    return data.analysis ? JSON.stringify(data.analysis) : null;
+  }catch(e){ return null; }
+}
+async function aiAnalyze(reqText, typeName){
+  const prompt = `You are the Product Manager agent inside an autonomous software-engineering platform called Buildora. A user gave this product requirement for a "${typeName}"-style application:\n\n"${reqText}"\n\nRespond with ONLY valid JSON (no markdown fences, no preamble) with exactly these keys: businessGoal (string), users (array of 2-4 short strings), features (array of 4-6 short strings), technicalRequirements (array of 3-5 short strings), databaseRequirements (array of 2-4 short strings), securityRequirements (array of 2-4 short strings), deploymentRequirements (array of 2-3 short strings). Keep every string under 12 words.`;
+  const text = await callClaude(prompt);
+  if(!text) return null;
+  try{
+    const clean = text.replace(/^```json/i,'').replace(/^```/,'').replace(/```$/,'').trim();
+    return JSON.parse(clean);
+  }catch(e){ return null; }
+}
+async function aiDebugExplain(errorText){
+  const prompt = `You are the Debugging Engineer agent inside Buildora, an autonomous software-engineering platform. A test run threw this error:\n\n${errorText}\n\nIn at most 2 short sentences, plain language, state the likely root cause and the fix you'd apply. No preamble.`;
+  const text = await callClaude(prompt);
+  return text;
+}
+
+/* ============================= BUILD PIPELINE ============================= */
+function fallbackAnalysis(typeName){
+  const base = {
+    ecommerce:{businessGoal:'Launch a direct-to-consumer storefront with self-serve checkout.', users:['Shoppers','Store admins'], features:['Product catalog','Cart & checkout','Order history','Inventory admin'], technicalRequirements:['Responsive storefront','Session-based cart','Payment gateway integration'], databaseRequirements:['Products table','Orders table','Users table'], securityRequirements:['PCI-aware checkout','RBAC for admin routes'], deploymentRequirements:['CDN for static assets','Horizontally scalable API']},
+    saas:{businessGoal:'Give sales reps a single pipeline to track and close deals.', users:['Sales reps','Sales managers'], features:['Lead capture','Kanban pipeline','Contact log','Win-rate reports'], technicalRequirements:['Real-time pipeline updates','Role-based views'], databaseRequirements:['Leads table','Contacts table','Activity log'], securityRequirements:['Per-tenant data isolation','RBAC'], deploymentRequirements:['Multi-tenant hosting']},
+    campus:{businessGoal:'Digitize student records and attendance for the department.', users:['Students','Faculty','Admins'], features:['Student directory','Attendance tracking','Grade records','Analytics dashboard'], technicalRequirements:['Bulk attendance entry','Exportable reports'], databaseRequirements:['Students table','Attendance table','Courses table'], securityRequirements:['FERPA-aware access control'], deploymentRequirements:['Campus SSO readiness']},
+    food:{businessGoal:'Connect nearby restaurants with hungry customers in real time.', users:['Customers','Restaurant partners','Delivery riders'], features:['Restaurant discovery','Cart & checkout','Live order tracking','Partner admin'], technicalRequirements:['Real-time order status','Geolocation-aware search'], databaseRequirements:['Restaurants table','Menu items table','Orders table'], securityRequirements:['Payment tokenization','Rider identity checks'], deploymentRequirements:['Low-latency regional deploy']},
+  };
+  return base[typeName] || base.ecommerce;
+}
+function setAgent(id, status, task, progress){
+  state.agents[id] = {status, task, progress: progress ?? state.agents[id].progress};
+}
+function stageStatusClass(sid){
+  const s = state.stageStatus[sid];
+  if(s==='done') return 'done';
+  if(s==='active') return 'active';
+  if(s==='failed') return 'failed';
+  return '';
+}
+
+async function startBuild(){
+  if(state.building) return;
+  const reqTextEl = document.getElementById('reqInput');
+  if(reqTextEl) state.requirement = reqTextEl.value;
+  if(!state.requirement || !state.requirement.trim()){
+    state.requirement = 'A general-purpose web application requested without a detailed brief.';
+  }
+  if(!state.projectType) state.projectType = classifyRequirement(state.requirement);
+
+  // Create and start the build in the backend. Demo Mode remains fully usable if the backend is unavailable.
+  try{
+    const projectRes = await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requirement:state.requirement,projectType:state.projectType})});
+    const project = await projectRes.json();
+    state.backendProjectId = project.id;
+    await fetch(`/api/projects/${project.id}/build`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
+    addLog('info', `Backend build session created: ${project.id}`);
+  }catch(e){
+    addLog('warn','Backend session unavailable — continuing in local Demo Mode.');
+  }
+
+  // reset build state
+  state.building = true;
+  state.buildDone = false;
+  state.logs = [];
+  state.stageStatus = {};
+  state.agents = Object.fromEntries(AGENTS.map(a=>[a.id,{status:'QUEUED',task:'',progress:0}]));
+  state.testFailed = false;
+  state.testsPatched = false;
+  state.securityFlaggedFixed = false;
+  state.perfOptimized = false;
+  state.deployStage = -1;
+  state.deployDone = false;
+  state.deployId = null;
+  state.score = null;
+  state.analysis = null;
+  state.debugExplain = '';
+  state.cart = {}; state.orders = []; state.activeRestaurant = 0; state.productTab = 0; state.campusTab = 0;
+  state.leads = PRODUCTS.saas.leads.map(l=>({...l}));
+  state.students = PRODUCTS.campus.students.map(s=>({...s}));
+
+  goto('build');
+  const p = PRODUCTS[state.projectType];
+  addLog('info', `Build initialized — target: ${p.name} (${state.projectType}) · mode: ${state.aiMode?'AI':'DEMO'}`);
+  render();
+
+  await runStage('analyze', async ()=>{
+    setAgent('pm','ANALYZING','Parsing requirement into structured scope', 20);
+    render();
+    addLog('info', 'Nova (Product Manager) is analyzing the requirement…');
+    await sleep(700);
+    if(state.aiMode){
+      addLog('ai', 'Calling live Claude for requirement analysis…');
+      const result = await aiAnalyze(state.requirement, p.name);
+      if(result){ state.analysis = result; addLog('ai', 'Claude returned structured analysis.'); }
+      else { state.analysis = fallbackAnalysis(state.projectType); addLog('warn', 'AI analysis unavailable — falling back to deterministic analysis.'); }
+    } else {
+      state.analysis = fallbackAnalysis(state.projectType);
+    }
+    setAgent('pm','COMPLETED','Requirement analyzed', 100);
+    addLog('ok', `Business goal identified: ${state.analysis.businessGoal}`);
+  });
+
+  await runStage('plan', async ()=>{
+    setAgent('pm','WORKING','Drafting roadmap', 40);
+    setAgent('arch','ANALYZING','Reviewing technical requirements', 15);
+    render();
+    await sleep(600);
+    addLog('info', `Roadmap: ${state.analysis.features.slice(0,3).join(' → ')}`);
+    setAgent('pm','COMPLETED','Roadmap ready', 100);
+  });
+
+  await runStage('architect', async ()=>{
+    setAgent('arch','WORKING','Designing system architecture', 50);
+    render();
+    await sleep(800);
+    addLog('info', 'Atlas selected a modular monolith with a REST API + relational DB.');
+    addLog('info', `Schema drafted: ${state.analysis.databaseRequirements.join(', ')}`);
+    setAgent('arch','COMPLETED','Architecture finalized', 100);
+    approve('arch');
+  });
+
+  await runStage('assign', async ()=>{
+    setAgent('pm','WORKING','Assigning agents to workstreams', 100);
+    render();
+    await sleep(500);
+    setAgent('fe','QUEUED','Awaiting design handoff',0);
+    setAgent('be','QUEUED','Awaiting schema handoff',0);
+    setAgent('db','QUEUED','Awaiting schema handoff',0);
+    addLog('ok', 'Agents assigned: Iris (frontend), Cortex (backend), Strata (database).');
+    setAgent('pm','COMPLETED','Assignment complete',100);
+  });
+
+  await runStage('generate', async ()=>{
+    setAgent('fe','WORKING','Generating UI components', 20);
+    setAgent('be','WORKING','Generating API routes', 20);
+    setAgent('db','WORKING','Generating schema & migrations', 20);
+    render();
+    addLog('info', 'Iris, Cortex and Strata are generating code in parallel…');
+    await sleep(500);
+    setAgent('fe','WORKING','Building product UI', 60); setAgent('be','WORKING','Wiring business logic', 60); setAgent('db','WORKING','Running migrations', 70);
+    render();
+    await sleep(600);
+    setAgent('fe','COMPLETED','UI generated', 100);
+    setAgent('be','COMPLETED','API generated', 100);
+    setAgent('db','COMPLETED','Schema migrated', 100);
+    addLog('ok', `Generated ${p.name} — ${p.tabs.length} modules, ${state.analysis.features.length} features.`);
+  });
+
+  await runStage('test', async ()=>{
+    setAgent('qa','WORKING','Running test suites', 30);
+    render();
+    addLog('info', 'Sentinel is running unit, integration and API test suites…');
+    await sleep(900);
+    setAgent('qa','WORKING','Running integration tests', 70); render();
+    await sleep(500);
+    state.testFailed = true;
+    setAgent('qa','FAILED', '1 integration test failing', 92);
+    addLog('err', `Test failure: ${p.fail}`);
+  });
+
+  await runStage('error', async ()=>{
+    setAgent('dbg','ANALYZING','Investigating stack trace', 25);
+    render();
+    addLog('warn', 'Probe (Debugging Engineer) is investigating the failure…');
+    await sleep(800);
+    if(state.aiMode){
+      addLog('ai', 'Calling live Claude for root-cause analysis…');
+      const explain = await aiDebugExplain(p.fail);
+      state.debugExplain = explain || 'Missing null-check before accessing a nested field — a guard clause with a safe default resolves it.';
+      addLog(explain? 'ai':'warn', state.debugExplain);
+    } else {
+      state.debugExplain = 'Missing null-check before accessing a nested field — a guard clause with a safe default resolves it.';
+      addLog('warn', `Root cause: ${state.debugExplain}`);
+    }
+    setAgent('dbg','WORKING','Root cause identified', 60);
+  });
+
+  await runStage('debug', async ()=>{
+    setAgent('dbg','WORKING','Applying patch', 80);
+    render();
+    await sleep(700);
+    addLog('ok', 'Patch applied: added null-check + default fallback, 1 file changed.');
+    setAgent('rev','WORKING','Reviewing patch', 50); render();
+    await sleep(500);
+    setAgent('rev','COMPLETED','Patch approved', 100);
+    setAgent('dbg','COMPLETED','Patch merged', 100);
+    setAgent('qa','WORKING','Re-running full test suite', 95); render();
+    await sleep(700);
+    state.testFailed = false;
+    state.testsPatched = true;
+    setAgent('qa','COMPLETED','All tests passing', 100);
+    addLog('ok', '47/47 tests passed after patch.');
+  });
+
+  await runStage('security', async ()=>{
+    setAgent('sec','WORKING','Running security sweep', 30);
+    render();
+    addLog('info', 'Warden is scanning for SQLi, XSS, auth and dependency issues…');
+    await sleep(900);
+    addLog('warn', 'Flagged: Missing rate limiting on POST /api/orders.');
+    setAgent('sec','WORKING','Applying rate-limit fix', 70); render();
+    await sleep(700);
+    state.securityFlaggedFixed = true;
+    setAgent('sec','COMPLETED','Rescanned — 0 open issues', 100);
+    addLog('ok', 'Security rescan passed. 0 open issues.');
+    approve('db');
+  });
+
+  await runStage('perf', async ()=>{
+    setAgent('ops','WORKING','Profiling performance', 30);
+    setAgent('be','WORKING','Optimizing hot paths', 40);
+    render();
+    addLog('info', 'Forge is profiling API latency, bundle size and query performance…');
+    await sleep(800);
+    state.perfOptimized = true;
+    setAgent('ops','COMPLETED','Optimization applied', 100);
+    setAgent('be','COMPLETED','Hot paths optimized', 100);
+    addLog('ok', 'API latency down 65%, bundle size down 40%.');
+  });
+
+  await runStage('deploy', async ()=>{
+    approve('deploy');
+    setAgent('ops','WORKING','Deploying to production', 60);
+    render();
+    await runDeployAnimation();
+    state.score = {code:94, coverage:98, security:96, performance:91, deploy:100};
+    setAgent('ops','COMPLETED','Live', 100);
+    addLog('ok', `Deployed at ${state.deployId}`);
+  });
+
+  state.building = false;
+  state.buildDone = true;
+  addLog('ok', 'Build complete. Product is live.');
+  render();
+}
+
+async function runStage(id, fn){
+  state.stageIndex = STAGES.findIndex(s=>s.id===id);
+  state.stageStatus[id] = 'active';
+  render();
+  await fn();
+  state.stageStatus[id] = (id==='test' && state.testFailed) ? 'failed' : 'done';
+  render();
+  await sleep(250);
+}
+
+async function runDeployAnimation(){
+  const steps = ['Build','Containerize','Provision','Configure','Deploy','Health Check','Live'];
+  for(let i=0;i<steps.length;i++){
+    state.deployStage = i;
+    render();
+    await sleep(320);
+  }
+  const p = PRODUCTS[state.projectType];
+  if(state.backendProjectId){
+    try{
+      const r=await fetch(`/api/projects/${state.backendProjectId}/deploy`,{method:'POST',headers:{'Content-Type':'application/json'}});
+      const d=await r.json();
+      state.deployId=d.url || `${location.origin}/product/${p.name.toLowerCase()}?project=${state.backendProjectId}`;
+    }catch(e){
+      state.deployId=`${location.origin}/product/${p.name.toLowerCase()}?project=${state.backendProjectId}`;
+    }
+  }else{
+    const slug = p.name.toLowerCase();
+    state.deployId = `${location.origin}/product/${slug}`;
+  }
+  state.deployDone = true;
+  render();
+}
+
+function approve(id){
+  const a = state.approvals.find(x=>x.id===id);
+  if(a) a.status = 'auto-approved';
+}
+function approveManual(id, decision){
+  const a = state.approvals.find(x=>x.id===id);
+  if(a) a.status = decision;
+  render();
+}
+
+/* ============================= BUILD VIEW ============================= */
+function renderBuild(){
+  const p = state.projectType ? PRODUCTS[state.projectType] : null;
+  return `
+  <div class="section-head">
+    <div class="section-eyebrow">${p? p.name : 'No target selected'}</div>
+    <div class="section-title">Build Pipeline</div>
+    <div class="section-sub">${p? p.tagline : 'Select a project type from Overview and click Build My Product.'}</div>
+  </div>
+  ${!p ? `<div class="panel"><div class="empty-state"><div class="ico">▤</div>Nothing building yet. Go to Overview and start a build.</div></div>` : `
+  <div class="build-layout">
+    <div class="panel">
+      <div class="panel-title">Orchestration</div>
+      <div class="spine">
+        ${STAGES.map(s=>`
+          <div class="stage-node ${stageStatusClass(s.id)}">
+            <div class="stage-dot">${state.stageStatus[s.id]==='done'?'✓':state.stageStatus[s.id]==='failed'?'!':''}</div>
+            <div class="stage-title">${s.label}</div>
+            <div class="stage-meta">${s.agents.map(a=>AGENTS.find(x=>x.id===a).name).join(', ')}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="terminal">
+      <div class="terminal-head">
+        <span class="term-dot" style="background:#FF6B6B"></span>
+        <span class="term-dot" style="background:#F5B942"></span>
+        <span class="term-dot" style="background:#43D17A"></span>
+        <span class="mono" style="margin-left:8px;color:var(--text-3);font-size:11px">build.log — ${state.aiMode?'AI MODE':'DEMO MODE'}</span>
+      </div>
+      <div class="terminal-log" id="termLog">${renderLogHtml() || '<div class="log-text">Waiting for build to start…</div>'}</div>
+    </div>
+  </div>
+  ${state.buildDone ? renderScorePanel() : ''}
+  `}`;
+}
+function renderScorePanel(){
+  if(!state.score) return '';
+  const s = state.score;
+  const overall = Math.round((s.code+s.coverage+s.security+s.performance+s.deploy)/5);
+  const grade = overall>=95?'A+':overall>=90?'A':overall>=80?'B':'C';
+  return `
+  <div class="panel" style="margin-top:18px">
+    <div class="panel-title">Build Score</div>
+    <div class="grid grid-4" style="grid-template-columns:repeat(5,1fr)">
+      <div class="score-card"><div class="score-grade">${grade}</div><div class="stat-label">Overall</div></div>
+      <div class="score-card"><div class="score-num">${s.code}</div><div class="stat-label">Code Quality</div></div>
+      <div class="score-card"><div class="score-num">${s.coverage}</div><div class="stat-label">Test Coverage</div></div>
+      <div class="score-card"><div class="score-num">${s.security}</div><div class="stat-label">Security</div></div>
+      <div class="score-card"><div class="score-num">${s.performance}</div><div class="stat-label">Performance</div></div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="goto('deployment')">View Deployment</button>
+      <button class="btn btn-ghost" onclick="goto('product')">Open Live Product →</button>
+    </div>
+  </div>`;
+}
+
+/* ============================= WORKFORCE ============================= */
+function renderWorkforce(){
+  return `
+  <div class="section-head">
+    <div class="section-eyebrow">10 agents on staff</div>
+    <div class="section-title">AI Workforce</div>
+    <div class="section-sub">Each agent owns a discipline. Status updates live as the build pipeline runs.</div>
+  </div>
+  <div class="grid grid-3">
+    ${AGENTS.map(a=>{
+      const st = state.agents[a.id];
+      return `
+      <div class="agent-card">
+        <div class="agent-top">
+          <div class="agent-avatar">${a.ico}</div>
+          <div>
+            <div class="agent-name">${a.name}</div>
+            <div class="agent-role">${a.role}</div>
+          </div>
+          <div style="margin-left:auto"><span class="badge ${st.status.toLowerCase()}">${st.status}</span></div>
+        </div>
+        <div class="agent-task">${st.task ? `<b>Now:</b> ${esc(st.task)}` : 'No active task'}</div>
+        <div class="progress-track"><div class="progress-fill" style="width:${st.progress}%"></div></div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+/* ============================= ARCHITECTURE ============================= */
+function renderArchitecture(){
+  const a = state.analysis;
+  return `
+  <div class="section-head">
+    <div class="section-eyebrow">System design</div>
+    <div class="section-title">Architecture</div>
+    <div class="section-sub">Generated by Atlas during the Design Architecture stage.</div>
+  </div>
+  ${!a ? `<div class="panel"><div class="empty-state"><div class="ico">▲</div>No architecture yet. Run a build to generate one.</div></div>` : `
+  <div class="grid grid-2">
+    <div class="panel">
+      <div class="panel-title">Requirement Analysis</div>
+      <div style="font-size:12.5px;color:var(--text-2);display:flex;flex-direction:column;gap:10px">
+        <div><b style="color:var(--text-1)">Business goal</b><div>${esc(a.businessGoal)}</div></div>
+        <div><b style="color:var(--text-1)">Users</b><div>${a.users.join(', ')}</div></div>
+        <div><b style="color:var(--text-1)">Features</b><div>${a.features.join(', ')}</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Technical Plan</div>
+      <div style="font-size:12.5px;color:var(--text-2);display:flex;flex-direction:column;gap:10px">
+        <div><b style="color:var(--text-1)">Technical requirements</b><div>${a.technicalRequirements.join(', ')}</div></div>
+        <div><b style="color:var(--text-1)">Database</b><div>${a.databaseRequirements.join(', ')}</div></div>
+        <div><b style="color:var(--text-1)">Security</b><div>${a.securityRequirements.join(', ')}</div></div>
+        <div><b style="color:var(--text-1)">Deployment</b><div>${a.deploymentRequirements.join(', ')}</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <div class="panel-title">Human Approvals</div>
+    ${state.approvals.map(ap=>`
+      <div class="approval-row">
+        <div>
+          <div style="font-size:12.5px;font-weight:600">${ap.label}</div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:2px">Status: ${ap.status}</div>
+        </div>
+        <div class="approval-actions">
+          ${ap.status==='pending' ? `
+            <button class="approve-btn" onclick="approveManual('${ap.id}','approved')">Approve</button>
+            <button class="reject-btn" onclick="approveManual('${ap.id}','rejected')">Reject</button>
+          ` : `<span class="badge ${ap.status.includes('approved')?'completed':'failed'}">${ap.status}</span>`}
+        </div>
+      </div>`).join('')}
+  </div>
+  `}`;
+}
+
+/* ============================= TESTING ============================= */
+function renderTesting(){
+  const suites = [
+    {name:'Unit Tests', total:28, base:'unit'},
+    {name:'Integration Tests', total:11, base:'integration'},
+    {name:'API Tests', total:9, base:'api'},
+    {name:'Security Tests', total:7, base:'security'},
+  ];
+  const started = state.stageStatus['test'];
+  return `
+  <div class="section-head">
+    <div class="section-eyebrow">Sentinel — QA Engineer</div>
+    <div class="section-title">Testing Center</div>
+    <div class="section-sub">Live results from the current build's test run, including the self-healing loop.</div>
+  </div>
+  ${!started ? `<div class="panel"><div class="empty-state"><div class="ico">✓</div>No tests run yet.</div></div>` : `
+  <div class="grid grid-4" style="grid-template-columns:repeat(4,1fr)">
+    ${suites.map(s=>{
+      const failing = s.base==='integration' && state.testFailed;
+      const passed = failing ? s.total-1 : s.total;
+      return `
+      <div class="suite-card">
+        <div class="suite-top">
+          <div class="suite-name">${s.name}</div>
+          <div class="suite-count ${failing?'fail':'pass'}">${passed}/${s.total}</div>
+        </div>
+        <div class="check-row"><span class="check-icon ${failing?'fail':'pass'}">${failing?'✕':'✓'}</span>${failing?'1 test failing':'All tests passing'}</div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <div class="panel-title">Self-Healing Loop</div>
+    ${state.testFailed ? `
+      <div class="fix-note">⚠ ${esc(PRODUCTS[state.projectType].fail)}</div>
+      <div style="font-size:12px;color:var(--text-2);margin-top:10px">Probe is investigating…</div>
+    ` : state.testsPatched ? `
+      <div class="fix-note resolved">✓ Patch applied and verified — 47/47 tests passing.</div>
+      <div style="font-size:12px;color:var(--text-2);margin-top:10px"><b style="color:var(--text-1)">Root cause:</b> ${esc(state.debugExplain)}</div>
+    ` : `<div style="font-size:12px;color:var(--text-3)">No failures detected in this run.</div>`}
+  </div>
+  `}`;
+}
+
+/* ============================= SECURITY ============================= */
+function renderSecurity(){
+  const started = state.stageStatus['security'];
+  return `
+  <div class="section-head">
+    <div class="section-eyebrow">Warden — Security Engineer</div>
+    <div class="section-title">Security</div>
+    <div class="section-sub">Deterministic scan across the seven categories a production launch needs.</div>
+  </div>
+  ${!started ? `<div class="panel"><div class="empty-state"><div class="ico">⛨</div>No scan run yet.</div></div>` : `
+  <div class="panel">
+    <div class="panel-title">Scan Results</div>
+    ${SECURITY_CHECKS.map(c=>{
+      const isApi = c.id==='api';
+      const resolved = !isApi || state.securityFlaggedFixed;
+      return `<div class="check-row"><span class="check-icon ${resolved?'pass':'fail'}">${resolved?'✓':'✕'}</span>
+        <span style="flex:1"><b style="color:var(--text-1)">${c.label}</b> — ${esc(resolved ? c.ok : c.flagged)}</span></div>`;
+    }).join('')}
+    ${!state.securityFlaggedFixed ? `<div class="fix-note" style="margin-top:12px">⚠ Warden flagged 1 issue. Applying fix…</div>` : `<div class="fix-note resolved" style="margin-top:12px">✓ Rescanned. 0 open issues.</div>`}
+  </div>
+  `}`;
+}
+
+/* ============================= PERFORMANCE ============================= */
+function renderPerformance(){
+  const opt = state.perfOptimized;
+  const metrics = [
+    {label:'API Latency (avg)', before:'340ms', after:'118ms', pct:65, meter:35},
+    {label:'Bundle Size', before:'812 KB', after:'486 KB', pct:40, meter:60},
+    {label:'DB Query Time', before:'45ms', after:'19ms', pct:58, meter:42},
+    {label:'Memory Usage', before:'210 MB', after:'165 MB', pct:21, meter:78},
+    {label:'CPU Utilization', before:'38%', after:'22%', pct:42, meter:58},
+    {label:'Requests / sec', before:'120', after:'410', pct:242, meter:88},
+  ];
+  return `
+  <div class="section-head">
+    <div class="section-eyebrow">Forge — DevOps Engineer</div>
+    <div class="section-title">Performance</div>
+    <div class="section-sub">${opt? 'Post-optimization metrics from this build.' : 'Metrics populate once the Optimize Performance stage runs.'}</div>
+  </div>
+  ${!opt ? `<div class="panel"><div class="empty-state"><div class="ico">◧</div>No performance pass has run yet.</div></div>` : `
+  <div class="grid grid-3">
+    ${metrics.map(m=>`
+      <div class="metric-card">
+        <div class="metric-label">${m.label}</div>
+        <div class="metric-val">${m.after}</div>
+        <div class="metric-delta">↓ ${m.label==='Requests / sec'?'+':'-'}${m.pct}% from ${m.before}</div>
+        <div class="meter"><div class="meter-fill" style="width:${m.meter}%"></div></div>
+      </div>`).join('')}
+  </div>
+  `}`;
+}
+
+/* ============================= DEPLOYMENT ============================= */
+function renderDeployment(){
+  const steps = ['Build','Containerize','Provision','Configure','Deploy','Health Check','Live'];
+  return `
+  <div class="section-head">
+    <div class="section-eyebrow">Forge — DevOps Engineer</div>
+    <div class="section-title">Deployment</div>
+    <div class="section-sub">Pipeline from build artifact to a live, reachable product.</div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Pipeline</div>
+    <div class="deploy-steps">
+      ${steps.map((s,i)=>`<div class="deploy-step ${state.deployStage>i?'done':state.deployStage===i?'active':''}">${state.deployStage>i?'✓ ':''}${s}</div>${i<steps.length-1?'<span class="deploy-arrow">→</span>':''}`).join('')}
+    </div>
+    ${state.deployDone ? `
+    <div class="live-card">
+      <div>
+        <div style="font-weight:700;font-size:14px">${PRODUCTS[state.projectType].name} is live</div>
+        <div class="live-url mono">${state.deployId}</div>
+      </div>
+      <button class="btn btn-primary" onclick="goto('product')">Open Live Product →</button>
+    </div>` : `<div style="margin-top:16px;font-size:12px;color:var(--text-3)">Deployment starts automatically once the build reaches the Deploy stage.</div>`}
+  </div>
+  ${state.buildDone ? renderScorePanel() : ''}
+  `;
+}
+
+/* ============================= GENERATED PRODUCT ============================= */
+function renderProduct(){
+  if(!state.projectType || !state.buildDone){
+    return `
+    <div class="section-head">
+      <div class="section-eyebrow">Preview</div>
+      <div class="section-title">Generated Product</div>
+      <div class="section-sub">The live, interactive product Buildora generated.</div>
+    </div>
+    <div class="panel"><div class="empty-state"><div class="ico">▣</div>Run a build to generate an interactive product preview.</div></div>`;
+  }
+  const p = PRODUCTS[state.projectType];
+  return `
+  <div class="section-head">
+    <div class="section-eyebrow">${state.deployDone? state.deployId : 'Preview'}</div>
+    <div class="section-title">${p.icon} ${p.name}</div>
+    <div class="section-sub">${p.tagline}</div>
+  </div>
+  <div class="product-frame">
+    <div class="product-topbar">
+      <div class="product-name">${p.icon} ${p.name}</div>
+      <div class="product-tabs">
+        ${p.tabs.map((t,i)=>`<button class="ptab ${state.productTab===i?'active':''}" onclick="setProductTab(${i})">${t}</button>`).join('')}
+      </div>
+      ${p.tabs.includes('Cart') ? `<div class="cart-chip">🛒 ${cartCount()} item${cartCount()===1?'':'s'}</div>` : ''}
+    </div>
+    <div class="product-body">${renderProductTab()}</div>
+  </div>`;
+}
+function setProductTab(i){ state.productTab = i; render(); }
+function cartCount(){ return Object.values(state.cart).reduce((a,b)=>a+b,0); }
+
+function renderProductTab(){
+  const type = state.projectType;
+  const p = PRODUCTS[type];
+  const tabName = p.tabs[state.productTab];
+  if(type==='ecommerce') return renderEcommerceTab(tabName);
+  if(type==='food') return renderFoodTab(tabName);
+  if(type==='saas') return renderSaasTab(tabName);
+  if(type==='campus') return renderCampusTab(tabName);
+  return '';
+}
+
+/* --- CommerceX --- */
+function renderEcommerceTab(tab){
+  const p = PRODUCTS.ecommerce;
+  if(tab==='Storefront'){
+    return `<div class="grid grid-3">${p.items.map(it=>`
+      <div class="item-card">
+        <div class="item-icon">${it.icon}</div>
+        <div class="item-name">${it.name}</div>
+        <div class="item-meta">${it.cat} · ${it.stock} in stock</div>
+        <div class="item-foot"><span class="price">${fmt$(it.price)}</span><button class="small-btn" onclick="addToCart('${esc(it.name)}')">Add to cart</button></div>
+      </div>`).join('')}</div>`;
+  }
+  if(tab==='Cart') return renderCartTab(p.items);
+  if(tab==='Orders') return renderOrdersTab();
+  if(tab==='Admin') return renderAdminTable(p.items, 'Product');
+  return '';
+}
+
+/* --- FoodFleet --- */
+function renderFoodTab(tab){
+  const p = PRODUCTS.food;
+  if(tab==='Restaurants'){
+    const r = p.restaurants[state.activeRestaurant];
+    return `
+    <div class="grid grid-4" style="margin-bottom:18px">
+      ${p.restaurants.map((res,i)=>`
+        <button class="item-card" style="text-align:left;border-color:${state.activeRestaurant===i?'var(--violet)':'var(--border)'}" onclick="setRestaurant(${i})">
+          <div class="item-icon">${res.icon}</div>
+          <div class="item-name">${res.name}</div>
+          <div class="item-meta">${res.cuisine}</div>
+          <div class="item-meta">★ ${res.rating} · ${res.eta}</div>
+        </button>`).join('')}
+    </div>
+    <div class="panel-title">${r.icon} ${r.name} menu</div>
+    <div class="grid grid-3">
+      ${r.items.map(it=>`
+        <div class="item-card">
+          <div class="item-name">${it.name}</div>
+          <div class="item-foot"><span class="price">${fmt$(it.price)}</span><button class="small-btn" onclick="addToCart('${esc(it.name)}')">Add</button></div>
+        </div>`).join('')}
+    </div>`;
+  }
+  if(tab==='Cart') return renderCartTab(p.restaurants.flatMap(r=>r.items));
+  if(tab==='Orders') return renderOrdersTab(true);
+  if(tab==='Admin') return renderAdminTable(p.restaurants.map(r=>({name:r.name,price:'—',stock:r.items.length})), 'Restaurant');
+  return '';
+}
+
+function renderCartTab(catalog){
+  const entries = Object.entries(state.cart);
+  if(entries.length===0) return `<div class="empty-state"><div class="ico">🛒</div>Cart is empty. Add something from the catalog.</div>`;
+  let total = 0;
+  const rows = entries.map(([name,qty])=>{
+    const item = catalog.find(i=>i.name===name) || {price:0};
+    total += item.price*qty;
+    return `<tr><td>${esc(name)}</td><td>${qty}</td><td>${fmt$(item.price)}</td><td>${fmt$(item.price*qty)}</td>
+      <td><button class="small-btn ghost" onclick="removeFromCart('${esc(name)}')">Remove</button></td></tr>`;
+  }).join('');
+  return `
+  <table class="table">
+    <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Subtotal</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px">
+    <div style="font-weight:700;font-size:15px">Total: <span class="price">${fmt$(total)}</span></div>
+    <button class="btn btn-primary" onclick="checkout(${total})">Checkout</button>
+  </div>`;
+}
+function renderOrdersTab(delivery){
+  if(state.orders.length===0) return `<div class="empty-state"><div class="ico">📦</div>No orders yet.</div>`;
+  return `<table class="table"><thead><tr><th>Order</th><th>Items</th><th>Total</th><th>Status</th>${delivery?'<th></th>':''}</tr></thead><tbody>
+    ${state.orders.map((o,i)=>`<tr><td class="mono">${o.id}</td><td>${o.items}</td><td>${fmt$(o.total)}</td><td><span class="badge ${o.status==='Delivered'||o.status==='Completed'?'completed':'working'}">${o.status}</span></td>
+      ${delivery && o.status!=='Delivered' ? `<td><button class="small-btn ghost" onclick="advanceOrder(${i})">Advance</button></td>` : delivery?'<td></td>':''}</tr>`).join('')}
+  </tbody></table>`;
+}
+function renderAdminTable(items, label){
+  return `<table class="table"><thead><tr><th>${label}</th><th>Price</th><th>Stock</th><th>Status</th></tr></thead><tbody>
+    ${items.map(it=>`<tr><td>${esc(it.name)}</td><td>${typeof it.price==='number'?fmt$(it.price):it.price}</td><td>${it.stock}</td><td><span class="badge completed">Published</span></td></tr>`).join('')}
+  </tbody></table>`;
+}
+function addToCart(name){ state.cart[name]=(state.cart[name]||0)+1; render(); }
+function removeFromCart(name){ delete state.cart[name]; render(); }
+function setRestaurant(i){ state.activeRestaurant=i; render(); }
+function checkout(total){
+  if(total<=0) return;
+  const id = 'ORD-'+uid().toUpperCase();
+  const itemsStr = Object.entries(state.cart).map(([n,q])=>`${n} ×${q}`).join(', ');
+  state.orders.unshift({id, items:itemsStr, total, status: state.projectType==='food' ? 'Placed' : 'Processing'});
+  state.cart = {};
+  state.productTab = PRODUCTS[state.projectType].tabs.indexOf('Orders');
+  render();
+}
+function advanceOrder(i){
+  const flow = ['Placed','Preparing','Out for Delivery','Delivered'];
+  const o = state.orders[i];
+  const idx = flow.indexOf(o.status);
+  if(idx>=0 && idx<flow.length-1) o.status = flow[idx+1];
+  render();
+}
+
+/* --- PipelineX --- */
+function renderSaasTab(tab){
+  const p = PRODUCTS.saas;
+  if(tab==='Pipeline'){
+    return `
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+      <button class="small-btn ghost" onclick="toggleRole()">Viewing as: ${state.roleView} — switch</button>
+    </div>
+    <div class="kanban">
+      ${p.stageOrder.map(stage=>`
+        <div>
+          <div class="kcol-head">${stage} (${state.leads.filter(l=>l.stage===stage).length})</div>
+          ${state.leads.filter(l=>l.stage===stage).map(l=>{
+            const idx = state.leads.indexOf(l);
+            const curIdx = p.stageOrder.indexOf(stage);
+            return `<div class="kcard">
+              <div class="kcard-name">${esc(l.name)}</div>
+              <div class="kcard-meta">${esc(l.contact)} · ${fmt$(l.value)}</div>
+              <div class="kcard-move">
+                ${curIdx>0?`<button class="kmove-btn" onclick="moveLead(${idx},-1)">← ${p.stageOrder[curIdx-1]}</button>`:''}
+                ${curIdx<p.stageOrder.length-1?`<button class="kmove-btn" onclick="moveLead(${idx},1)">${p.stageOrder[curIdx+1]} →</button>`:''}
+                ${state.roleView==='Admin'?`<button class="kmove-btn" onclick="deleteLead(${idx})">Delete</button>`:''}
+              </div>
+            </div>`;
+          }).join('') || `<div style="font-size:11px;color:var(--text-3)">Empty</div>`}
+        </div>`).join('')}
+    </div>`;
+  }
+  if(tab==='Contacts'){
+    return `<table class="table"><thead><tr><th>Company</th><th>Contact</th><th>Value</th><th>Stage</th></tr></thead><tbody>
+      ${state.leads.map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(l.contact)}</td><td>${fmt$(l.value)}</td><td><span class="badge working">${l.stage}</span></td></tr>`).join('')}
+    </tbody></table>`;
+  }
+  if(tab==='Reports'){
+    const totalValue = state.leads.reduce((a,l)=>a+l.value,0);
+    const won = state.leads.filter(l=>l.stage==='Won').reduce((a,l)=>a+l.value,0);
+    return `
+    <div class="grid grid-3">
+      <div class="stat-card"><div class="stat-num">${fmt$(totalValue)}</div><div class="stat-label">Total pipeline value</div></div>
+      <div class="stat-card"><div class="stat-num">${fmt$(won)}</div><div class="stat-label">Won this period</div></div>
+      <div class="stat-card"><div class="stat-num">${state.leads.length}</div><div class="stat-label">Active leads</div></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="panel-title">By stage</div>
+      ${p.stageOrder.map(s=>{
+        const count = state.leads.filter(l=>l.stage===s).length;
+        const pct = Math.round(count/state.leads.length*100);
+        return `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>${s}</span><span>${count}</span></div><div class="meter"><div class="meter-fill" style="width:${pct}%"></div></div></div>`;
+      }).join('')}
+    </div>`;
+  }
+  return '';
+}
+function toggleRole(){ state.roleView = state.roleView==='Admin' ? 'Sales Rep' : 'Admin'; render(); }
+function moveLead(idx, dir){
+  const p = PRODUCTS.saas;
+  const l = state.leads[idx];
+  const curIdx = p.stageOrder.indexOf(l.stage);
+  const next = curIdx+dir;
+  if(next>=0 && next<p.stageOrder.length){ l.stage = p.stageOrder[next]; render(); }
+}
+function deleteLead(idx){ state.leads.splice(idx,1); render(); }
+
+/* --- CampusOS --- */
+function renderCampusTab(tab){
+  if(tab==='Dashboard'){
+    const avg = Math.round(state.students.reduce((a,s)=>a+s.attendance,0)/state.students.length);
+    const depts = [...new Set(state.students.map(s=>s.dept))];
+    return `
+    <div class="grid grid-3">
+      <div class="stat-card"><div class="stat-num">${state.students.length}</div><div class="stat-label">Enrolled students</div></div>
+      <div class="stat-card"><div class="stat-num">${avg}%</div><div class="stat-label">Average attendance</div></div>
+      <div class="stat-card"><div class="stat-num">${depts.length}</div><div class="stat-label">Departments</div></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="panel-title">Attendance by department</div>
+      ${depts.map(d=>{
+        const ss = state.students.filter(s=>s.dept===d);
+        const pct = Math.round(ss.reduce((a,s)=>a+s.attendance,0)/ss.length);
+        return `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>${d}</span><span>${pct}%</span></div><div class="meter"><div class="meter-fill" style="width:${pct}%"></div></div></div>`;
+      }).join('')}
+    </div>`;
+  }
+  if(tab==='Students'){
+    return `<table class="table"><thead><tr><th>Name</th><th>Roll No.</th><th>Dept</th><th>Attendance</th><th>Grade</th></tr></thead><tbody>
+      ${state.students.map(s=>`<tr><td>${esc(s.name)}</td><td class="mono">${s.roll}</td><td>${s.dept}</td><td>${s.attendance}%</td><td><span class="badge completed">${s.grade}</span></td></tr>`).join('')}
+    </tbody></table>`;
+  }
+  if(tab==='Attendance'){
+    return `<table class="table"><thead><tr><th>Name</th><th>Roll No.</th><th>Today</th><th>Overall %</th></tr></thead><tbody>
+      ${state.students.map((s,i)=>`<tr><td>${esc(s.name)}</td><td class="mono">${s.roll}</td><td><button class="small-btn ${s.present?'':'ghost'}" onclick="togglePresent(${i})">${s.present?'Present':'Absent'}</button></td><td>${s.attendance}%</td></tr>`).join('')}
+    </tbody></table>`;
+  }
+  return '';
+}
+function togglePresent(i){ state.students[i].present = !state.students[i].present; render(); }
+
+/* ============================= MOBILE COMMAND ============================= */
+let recognizer = null;
+function renderMobile(){
+  const p = state.projectType ? PRODUCTS[state.projectType] : null;
+  return `
+  <div class="section-head">
+    <div class="section-eyebrow">iQOO Command Center</div>
+    <div class="section-title">Mobile Command</div>
+    <div class="section-sub">Monitor and control a build from your phone. Text or voice commands supported.</div>
+  </div>
+  <div class="mcc-phone">
+    <div class="mcc-screen">
+      <div class="mcc-row">
+        <div style="font-weight:700;font-size:13px">${p? p.name : 'No active build'}</div>
+        <span class="status-pill ${state.building?'building':''} ${state.deployDone?'live':''}"><span class="status-dot"></span>${state.deployDone?'LIVE':state.building?'BUILDING':'IDLE'}</span>
+      </div>
+      <div class="mcc-card">
+        <div style="font-size:11px;color:var(--text-3);margin-bottom:6px">AGENTS</div>
+        <div class="mcc-chip-row">
+          ${AGENTS.map(a=>`<span class="mcc-chip">${a.name}: ${state.agents[a.id].status}</span>`).join('')}
+        </div>
+      </div>
+      <div class="mcc-card" style="flex:1;overflow-y:auto;max-height:180px">
+        <div style="font-size:11px;color:var(--text-3);margin-bottom:6px">LOGS</div>
+        <div style="font-size:11px;line-height:1.7">${renderLogHtml() || '<span style="color:var(--text-3)">No activity yet.</span>'}</div>
+      </div>
+      <div class="mcc-card">
+        <div style="font-size:11px;color:var(--text-3);margin-bottom:6px">RESPONSE</div>
+        <div style="font-size:12px;color:var(--text-1)">${esc(state.mccLog[state.mccLog.length-1] || 'Ask me about build status, tests, errors, or deployment.')}</div>
+      </div>
+      <div class="mcc-cmd-box">
+        <input id="mccInput" placeholder="Type a command…" onkeydown="if(event.key==='Enter'){runMccCommand(this.value); this.value='';}">
+        <button class="mic-btn ${state.listening?'listening':''}" onclick="toggleVoice()">🎤</button>
+      </div>
+      <div class="mcc-chip-row">
+        <button class="mcc-chip" onclick="runMccCommand('Show build status')">Show build status</button>
+        <button class="mcc-chip" onclick="runMccCommand('Run tests')">Run tests</button>
+        <button class="mcc-chip" onclick="runMccCommand('Explain latest error')">Explain latest error</button>
+        <button class="mcc-chip" onclick="runMccCommand('Deploy')">Deploy</button>
+      </div>
+    </div>
+  </div>`;
+}
+function runMccCommand(cmdRaw){
+  const cmd = (cmdRaw||'').trim();
+  if(!cmd) return;
+  const c = cmd.toLowerCase();
+  let response;
+  if(c.includes('build status')){
+    response = state.buildDone ? `Build complete. ${PRODUCTS[state.projectType].name} is ${state.deployDone?'live':'ready to deploy'}.` : state.building ? `Build in progress — stage: ${STAGES[state.stageIndex]?.label || '...'}` : 'No build running. Start one from Overview.';
+  } else if(c.includes('run test')){
+    response = state.testsPatched ? '47/47 tests passing.' : state.testFailed ? 'Tests are currently failing — Probe is investigating.' : 'No test run yet this session.';
+  } else if(c.includes('explain') && c.includes('error')){
+    response = state.debugExplain ? `Root cause: ${state.debugExplain}` : 'No errors logged yet.';
+  } else if(c.includes('deploy')){
+    response = state.deployDone ? `Already live at ${state.deployId}` : state.building ? 'Deployment will run automatically once the build reaches the Deploy stage.' : 'Start a build first — deployment happens at the end of the pipeline.';
+  } else {
+    response = `I didn't recognize that command. Try "Show build status", "Run tests", "Explain latest error", or "Deploy".`;
+  }
+  state.mccLog.push(response);
+  render();
+}
+function toggleVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    state.mccLog.push('Voice recognition is not available in this browser — use the text field instead.');
+    render();
+    return;
+  }
+  if(state.listening){
+    if(recognizer) recognizer.stop();
+    state.listening = false;
+    render();
+    return;
+  }
+  recognizer = new SR();
+  recognizer.lang = 'en-US';
+  recognizer.onresult = (e)=>{
+    const text = e.results[0][0].transcript;
+    state.listening = false;
+    runMccCommand(text);
+  };
+  recognizer.onerror = ()=>{ state.listening = false; render(); };
+  recognizer.onend = ()=>{ state.listening = false; render(); };
+  recognizer.start();
+  state.listening = true;
+  render();
+}
+
+/* ============================= LIVE INPUT WIRING ============================= */
+function wireLiveInputs(){
+  const req = document.getElementById('reqInput');
+  if(req){
+    req.addEventListener('input', ()=>{ state.requirement = req.value; });
+  }
+}
+
+/* ============================= INIT ============================= */
+render();
+</script>
+</body>
+</html>

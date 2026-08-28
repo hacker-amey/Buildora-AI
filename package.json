@@ -1,0 +1,8 @@
+{
+  "name": "buildora-fullstack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Buildora — One AI. An Entire Tech Team.",
+  "main": "backend/server.js",
+  "scripts": {"start":"node backend/server.js","dev":"node backend/server.js"}
+}
