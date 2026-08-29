@@ -8,7 +8,7 @@ Instead of coordinating multiple fragmented technical roles, a company can descr
 
 ## Live Demo
 
-[Open Buildora](https://buildora-l2tp3zlk2-ameypawar1702-gmailcoms-projects.vercel.app/)
+[Open Buildora](https://buildora-ai-seven.vercel.app/)
 
 ## The Problem
 
